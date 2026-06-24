@@ -1,10 +1,11 @@
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+
 let currentPlayer = "💖";
 let board = ["", "", "", "", "", "", "", "", ""];
 let gameActive = true;
 
-const statusText = document.getElementById("status");
-
-const winningCombos = [
+const winningCombinations = [
     [0,1,2],
     [3,4,5],
     [6,7,8],
@@ -15,34 +16,39 @@ const winningCombos = [
     [2,4,6]
 ];
 
-function makeMove(cell, index) {
-    if (board[index] !== "" || !gameActive) return;
+cells.forEach(cell => {
+    cell.addEventListener("click", handleClick);
+});
+
+function handleClick() {
+    const index = this.getAttribute("data-index");
+
+    if (board[index] !== "" || !gameActive) {
+        return;
+    }
 
     board[index] = currentPlayer;
-    cell.textContent = currentPlayer;
+    this.textContent = currentPlayer;
 
     if (checkWinner()) {
-        statusText.textContent = currentPlayer + " wins! 🎀";
+        statusText.textContent = currentPlayer + " Wins! 🎉";
         gameActive = false;
         return;
     }
 
     if (!board.includes("")) {
-        statusText.textContent = "It's a draw! 🌸";
+        statusText.textContent = "Draw! 🌸";
         gameActive = false;
         return;
     }
 
     currentPlayer = currentPlayer === "💖" ? "🌷" : "💖";
-    statusText.textContent = currentPlayer + "'s turn";
+    statusText.textContent = currentPlayer + "'s Turn";
 }
 
 function checkWinner() {
-    return winningCombos.some(combo => {
-        const [a, b, c] = combo;
-        return board[a] &&
-               board[a] === board[b] &&
-               board[a] === board[c];
+    return winningCombinations.some(combo => {
+        return combo.every(index => board[index] === currentPlayer);
     });
 }
 
@@ -51,9 +57,9 @@ function resetGame() {
     gameActive = true;
     currentPlayer = "💖";
 
-    document.querySelectorAll(".cell").forEach(cell => {
+    statusText.textContent = "💖's Turn";
+
+    cells.forEach(cell => {
         cell.textContent = "";
     });
-
-    statusText.textContent = "💖's turn";
 }
